@@ -1,0 +1,25 @@
+C:\Users\loocn\venvs\mgrx\Lib\site-packages\torch\jit\_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+candidates {'level1_candidates_sha256_matches': False}
+C:\Users\loocn\venvs\mgrx\Lib\site-packages\torch\jit\_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+C:\Users\loocn\venvs\mgrx\Lib\site-packages\torch\jit\_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+C:\Users\loocn\venvs\mgrx\Lib\site-packages\torch\jit\_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+C:\Users\loocn\venvs\mgrx\Lib\site-packages\torch\jit\_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+C:\Users\loocn\venvs\mgrx\Lib\site-packages\torch\jit\_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+C:\Users\loocn\venvs\mgrx\Lib\site-packages\torch\jit\_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+C:\Users\loocn\venvs\mgrx\Lib\site-packages\torch\jit\_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+C:\Users\loocn\venvs\mgrx\Lib\site-packages\torch\jit\_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+expected C:\Users\loocn\Documents\github\DLDT\multimodal-graph-retrieval-xai\data\processed\query_graphs_test.json: 5026707 bytes
+wrote C:\Users\loocn\Documents\github\DLDT\multimodal-graph-retrieval-xai\data\processed\query_graphs_test.json: 5026707 bytes
+sng {'level1_candidates_sha256_matches': False, 'level1_caption_graphs_sha256_matches': True}
+Loading weights:   0%|          | 0/558 [00:00<?, ?it/s]Loading weights:   1%|▏         | 8/558 [00:00<00:07, 76.50it/s]Loading weights:   3%|▎         | 16/558 [00:00<00:08, 67.08it/s]Loading weights:   5%|▌         | 28/558 [00:00<00:06, 86.76it/s]Loading weights:   8%|▊         | 44/558 [00:00<00:04, 103.61it/s]Loading weights:  10%|█         | 56/558 [00:00<00:05, 96.45it/s] Loading weights:  12%|█▏        | 68/558 [00:00<00:04, 103.27it/s]Loading weights:  14%|█▍        | 79/558 [00:00<00:06, 75.07it/s] Loading weights:  16%|█▌        | 88/558 [00:01<00:06, 71.27it/s]Loading weights:  17%|█▋        | 96/558 [00:01<00:06, 70.03it/s]Loading weights:  19%|█▉        | 107/558 [00:01<00:05, 75.87it/s]Loading weights:  21%|██        | 115/558 [00:01<00:06, 72.70it/s]Loading weights:  23%|██▎       | 126/558 [00:01<00:05, 77.79it/s]Loading weights:  24%|██▍       | 134/558 [00:01<00:06, 70.01it/s]Loading weights:  25%|██▌       | 142/558 [00:01<00:06, 67.41it/s]Loading weights:  27%|██▋       | 149/558 [00:01<00:06, 63.75it/s]Loading weights:  28%|██▊       | 156/558 [00:02<00:06, 57.68it/s]Loading weights:  30%|██▉       | 165/558 [00:02<00:06, 58.88it/s]Loading weights:  31%|███       | 173/558 [00:02<00:06, 60.76it/s]Loading weights:  33%|███▎      | 182/558 [00:02<00:05, 64.37it/s]Loading weights:  34%|███▍      | 189/558 [00:02<00:05, 64.94it/s]Loading weights:  35%|███▌      | 197/558 [00:03<00:09, 36.44it/s]Loading weights: 100%|██████████| 558/558 [00:03<00:00, 179.94it/s]
+[transformers] The tied weights mapping and config for this model specifies to tie shared.weight to lm_head.weight, but both are present in the checkpoints with different values, so we will NOT tie them. You should update the config with `tie_word_embeddings=False` to silence this warning.
+  0%|          | 0/168 [00:00<?, ?it/s]  1%|          | 1/168 [05:58<16:38:40, 358.81s/it]  1%|          | 2/168 [14:00<19:52:48, 431.14s/it]  2%|▏         | 3/168 [16:30<13:52:14, 302.63s/it]  2%|▏         | 4/168 [21:06<13:18:17, 292.06s/it]  3%|▎         | 5/168 [24:41<11:58:28, 264.47s/it]  4%|▎         | 6/168 [27:34<10:30:12, 233.41s/it]  4%|▍         | 7/168 [30:51<9:53:47, 221.29s/it]   5%|▍         | 8/168 [35:29<10:38:41, 239.51s/it]  5%|▌         | 9/168 [38:35<9:50:11, 222.71s/it]   6%|▌         | 10/168 [42:33<9:58:51, 227.42s/it]  7%|▋         | 11/168 [45:03<8:52:47, 203.61s/it]  7%|▋         | 12/168 [48:12<8:37:59, 199.23s/it]  8%|▊         | 13/168 [52:46<9:33:20, 221.94s/it]

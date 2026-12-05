@@ -1,0 +1,14 @@
+C:\Users\loocn\venvs\mgrx\Lib\site-packages\torch\jit\_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+countonly_factual_r3_seed0 {"recall@1": 0.4806469708302169, "recall@5": 0.7475691847419597, "recall@10": 0.8446148092744952, "mrr": 0.6032327090544465} matches the stored test metrics
+countonly_factual_r3_seed1 {"recall@1": 0.47784218399401646, "recall@5": 0.7480366492146597, "recall@10": 0.8429319371727748, "mrr": 0.6004644696689513} matches the stored test metrics
+countonly_factual_r3_seed2 {"recall@1": 0.4798990276738968, "recall@5": 0.7480366492146597, "recall@10": 0.8438668661181751, "mrr": 0.6006970169938953} matches the stored test metrics
+main_r3_seed0 {"recall@1": 0.4593305908750935, "recall@5": 0.7269072550486163, "recall@10": 0.8272251308900523, "mrr": 0.5821330742368168} matches the stored test metrics
+main_r3_seed1 {"recall@1": 0.4587696335078534, "recall@5": 0.7323298429319371, "recall@10": 0.8297494390426328, "mrr": 0.5827717850587674} matches the stored test metrics
+Traceback (most recent call last):
+  File "C:\Users\loocn\Documents\github\DLDT\multimodal-graph-retrieval-xai\scripts\improve\test_groups_countonly.py", line 126, in <module>
+    main()
+  File "C:\Users\loocn\Documents\github\DLDT\multimodal-graph-retrieval-xai\scripts\improve\test_groups_countonly.py", line 85, in main
+    assert abs(metrics[key] - stored[str(seed)][key]) <= tolerance, (run.name, key, metrics[key], stored[str(seed)][key])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('main_r3_seed2', 'recall@5', 0.7270942408376964, 0.7270007479431563)

@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-05 12:47:26 +0700",
+  "captions": 10696,
+  "factual_batch_size": 64,
+  "factual_source": "RTX 4090, parse_captions.py --batch-size 64 --chunk-size 8192, 2026-12-05",
+  "checks": {
+    "clip_val_metrics_match_committed": true,
+    "clip_val_top50_order_matches_drive_candidates": true,
+    "clip_val_scores_within_one_rounding_unit": true,
+    "clip_test_metrics_match_committed": true,
+    "level1_caption_graphs_sha256_matches": true,
+    "count_statistics_match_first_build": true,
+    "every_caption_part_has_a_vector": true
+  },
+  "notes": {
+    "clip_val_scores_differing": 369,
+    "clip_val_scores_total": 531650,
+    "level1_candidates_sha256_matches_manifest": false
+  },
+  "count_v1_test_captions": {
+    "captions": 10696,
+    "captions_with_known_count": 4796,
+    "captions_with_known_count_share": 0.4483919222139117,
+    "raw_heads_aligned_share": 1.0,
+    "scorable_nodes": 29952,
+    "node_classes": {
+      "unknown": 23830,
+      "1": 25,
+      "2": 1044,
+      "3-4": 262,
+      ">=5": 19,
+      ">=2": 3930,
+      ">=3": 842
+    },
+    "node_class_shares": {
+      "unknown": 0.7956063034188035,
+      "1": 0.0008346688034188034,
+      "2": 0.03485576923076923,
+      "3-4": 0.00874732905982906,
+      ">=5": 0.0006343482905982906,
+      ">=2": 0.1312099358974359,
+      ">=3": 0.0281116452991453
+    },
+    "node_rules": {
+      "unknown": 23830,
+      "group_many": 842,
+      "plural": 3930,
+      "number": 1067,
+      "lone_single": 25,
+      "factual_count": 40,
+      "couple_both": 161,
+      "pair": 57
+    }
+  },
+  "missing_part_keys": [],
+  "seconds": 80.80041885375977
+}

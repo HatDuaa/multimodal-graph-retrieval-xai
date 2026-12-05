@@ -1,0 +1,21 @@
+C:\Users\loocn\venvs\mgrx\Lib\site-packages\torch\jit\_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+Traceback (most recent call last):
+  File "C:\Users\loocn\Documents\github\DLDT\multimodal-graph-retrieval-xai\scripts\improve\test_groups_countonly.py", line 126, in <module>
+    main()
+  File "C:\Users\loocn\Documents\github\DLDT\multimodal-graph-retrieval-xai\scripts\improve\test_groups_countonly.py", line 65, in main
+    stores = {"countonly": GraphStore(load_config(REPO_ROOT / "configs/count_v1_test.yaml"), splits=("test",), allow_test=True),
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\loocn\Documents\github\DLDT\multimodal-graph-retrieval-xai\src\data\graph_store.py", line 193, in __init__
+    self.caption_vectors, self.caption_row = self._table(features / 'vg_coco_caption')
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\loocn\Documents\github\DLDT\multimodal-graph-retrieval-xai\src\data\graph_store.py", line 259, in _table
+    meta = json.loads(stem.with_suffix('.ids.json').read_text(encoding='utf-8'))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\loocn\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\loocn\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\loocn\\Documents\\github\\DLDT\\multimodal-graph-retrieval-xai\\data\\features\\factual_v1\\vg_coco_caption.ids.json'

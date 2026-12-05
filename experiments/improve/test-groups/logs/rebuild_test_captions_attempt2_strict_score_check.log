@@ -1,0 +1,5 @@
+C:\Users\loocn\venvs\mgrx\Lib\site-packages\torch\jit\_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+val {'clip_val_metrics_match_committed': True, 'clip_val_top50_matches_drive_candidates': False}
+test {'clip_test_metrics_match_committed': True}
+CLIP top-50 does not reproduce the committed baseline: {'clip_val_metrics_match_committed': True, 'clip_val_top50_matches_drive_candidates': False, 'clip_test_metrics_match_committed': True}

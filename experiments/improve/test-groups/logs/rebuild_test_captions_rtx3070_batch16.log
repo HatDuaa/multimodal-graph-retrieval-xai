@@ -1,0 +1,25 @@
+C:\Users\loocn\venvs\mgrx\Lib\site-packages\torch\jit\_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+val {'clip_val_metrics_match_committed': True, 'clip_val_top50_order_matches_drive_candidates': True, 'clip_val_scores_within_one_rounding_unit': True}
+test {'clip_test_metrics_match_committed': True}
+candidates {'clip_val_scores_differing': 369, 'clip_val_scores_total': 531650, 'level1_candidates_sha256_matches_manifest': False}
+sng {'clip_val_metrics_match_committed': True, 'clip_val_top50_order_matches_drive_candidates': True, 'clip_val_scores_within_one_rounding_unit': True, 'clip_test_metrics_match_committed': True, 'level1_caption_graphs_sha256_matches': True}
+C:\Users\loocn\venvs\mgrx\Lib\site-packages\torch\jit\_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+C:\Users\loocn\venvs\mgrx\Lib\site-packages\torch\jit\_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+C:\Users\loocn\venvs\mgrx\Lib\site-packages\torch\jit\_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+C:\Users\loocn\venvs\mgrx\Lib\site-packages\torch\jit\_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+C:\Users\loocn\venvs\mgrx\Lib\site-packages\torch\jit\_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+C:\Users\loocn\venvs\mgrx\Lib\site-packages\torch\jit\_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+C:\Users\loocn\venvs\mgrx\Lib\site-packages\torch\jit\_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+C:\Users\loocn\venvs\mgrx\Lib\site-packages\torch\jit\_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+captions test {"captions": 10696, "captions_with_known_count": 4793, "captions_with_known_count_share": 0.4481114435302917, "raw_heads_aligned_share": 1.0, "scorable_nodes": 29933, "node_classes": {"unknown": 23814, "1": 25, "2": 1045, "3-4": 262, ">=5": 19, ">=2": 3927, ">=3": 841}, "node_class_shares": {"unknown": 0.7955767881602245, "1": 0.0008351986102295125, "2": 0.034911301907593624, "3-4": 0.008752881435205292, ">=5": 0.0006347509437744296, ">=2": 0.13119299769485185, ">=3": 0.028096081248120804}, "node_rules": {"unknown": 23814, "group_many": 841, "plural": 3927, "number": 1068, "lone_single": 25, "factual_count": 40, "couple_both": 161, "pair": 57}}
+{"clip_val_metrics_match_committed": true, "clip_val_top50_order_matches_drive_candidates": true, "clip_val_scores_within_one_rounding_unit": true, "clip_test_metrics_match_committed": true, "level1_caption_graphs_sha256_matches": true, "count_statistics_match_first_build": false, "every_caption_part_has_a_vector": false}
+a check failed: see C:\Users\loocn\Documents\github\DLDT\multimodal-graph-retrieval-xai\experiments\improve\test-groups\rebuild_manifest.json
