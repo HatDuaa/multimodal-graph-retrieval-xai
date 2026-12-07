@@ -176,6 +176,10 @@ def _badge(x, y, number, color, unit):
             f'font-weight="700" fill="#fff" text-anchor="middle" dominant-baseline="central">{number}</text>')
 
 
+def _inside(point, width, height, margin):
+    return (min(max(point[0], margin), width - margin), min(max(point[1], margin), height - margin))
+
+
 def match_title(number, match) -> str:
     share = "" if match.get("share") is None else f" = {match['share']:.0%} Độ khớp của dòng"
     merged = f" · node gộp {match['merged']} hộp" if match.get("merged", 1) > 1 else ""
@@ -230,7 +234,8 @@ def overlay_svg(rows, frame: dict, uid: str = "0") -> str:
             marks.append((area, f'<g class="mk{" alt" if rank else ""}" data-row="{number}">{title}{"".join(shapes)}'
                                 f'{caption}</g>'))
             if rank == 0:
-                badges.append(f'<g class="mk" data-row="{number}">{title}{_badge(*anchor, number, color, unit)}</g>')
+                badges.append(f'<g class="mk" data-row="{number}">{title}'
+                              f'{_badge(*_inside(anchor, width, height, 2.6 * unit), number, color, unit)}</g>')
     marks.sort(key=lambda mark: -mark[0])  # large boxes first, so the small ones stay on top for the pointer
     arrow = (f'<marker id="mx-arrow-{uid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="{2.2 * unit:.1f}" '
              f'markerHeight="{2.2 * unit:.1f}" markerUnits="userSpaceOnUse" orient="auto-start-reverse">'

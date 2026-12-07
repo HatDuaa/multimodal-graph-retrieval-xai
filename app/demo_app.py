@@ -16,33 +16,50 @@ from pathlib import Path
 import gradio as gr
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.explain.match_view import (FOCUS_JS, focus_css, has_boxes, image_frame, match_graph_svg,  # noqa: E402
-                                    match_title, ordered_rows, overlay_svg, part_text)
+from src.explain.match_view import (  # noqa: E402
+    FOCUS_JS,
+    focus_css,
+    has_boxes,
+    image_frame,
+    match_graph_svg,
+    match_title,
+    ordered_rows,
+    overlay_svg,
+    part_text,
+)
+from src.explain.scene_graph_view import CSS as SCENE_GRAPH_CSS  # noqa: E402
+from src.explain.scene_graph_view import scene_graph_view
 from src.explain.score_breakdown import split_final_score, split_raw_score  # noqa: E402
 from src.service.graph_mode import DEFAULT_RUN, GraphRerankMode  # noqa: E402
 from src.service.search_service import Hit, SearchService  # noqa: E402
 from src.utils.config import load_config, resolve  # noqa: E402
 
+LIGHT_THEME_JS = """() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("__theme") !== "light") {
+        url.searchParams.set("__theme", "light");
+        window.location.replace(url.href);
+    }
+}"""
+
 MODE_LABELS = {"clip": "CLIP thuần", "clip_graph": "CLIP + Đồ thị"}
 
-# The page fills the browser window exactly: only the result grid and the detail panel scroll.
 CSS = """
-html, body { height: 100%; margin: 0; overflow: hidden; }
-.gradio-container { height: 100vh !important; max-width: 100% !important; padding: 10px 16px !important; overflow: hidden; }
+.gradio-container { max-width: 100% !important; padding: 10px 16px !important; }
 footer { display: none !important; }
 #title h1 { font-size: 1.25rem; margin: 0; }
 #title p { margin: 0; }
 #note p { margin: 0; }
-#results { flex: 1 1 0 !important; min-height: 0 !important; flex-wrap: nowrap !important; }
-#results > * { height: 100% !important; min-height: 0 !important; }
-#gallery { height: 100% !important; }
-/* the result grid keeps its normal square cells and scrolls inside its box; images are shown whole */
+#results { flex-wrap: nowrap !important; align-items: flex-start !important; }
+#gallery { height: calc(100vh - 40px) !important; min-height: 420px; }
 #gallery .gallery-container { height: 100% !important; display: flex; flex-direction: column; }
 #gallery .grid-wrap { height: 100% !important; max-height: none !important; flex: 1 1 0; min-height: 0; overflow-y: auto !important; }
 #gallery .thumbnail-item { background: var(--neutral-100, #f3f4f6); }
-#detail-col { display: flex !important; flex-direction: column !important; flex-wrap: nowrap !important; overflow: hidden; }
-#detail { flex: 1 1 0 !important; height: auto !important; min-height: 0 !important; overflow-y: auto !important; padding-right: 6px; }
+#detail { height: auto !important; padding-right: 6px; }
 #detail h3 { margin: 0 0 6px; font-size: 1.1rem; }
+#detail details.notes { margin: 6px 0 10px; font-size: 0.85rem; color: #4b5563; }
+#detail details.notes summary { cursor: pointer; font-weight: 600; }
+#detail details.notes ul { margin: 4px 0 0; }
 #detail h4 { margin: 14px 0 6px; }
 #detail ul { margin: 0 0 4px; padding-left: 20px; }
 #detail code { font-size: 0.85em; padding: 1px 4px; border-radius: 4px; background: var(--neutral-100, #f3f4f6); }
@@ -63,7 +80,7 @@ footer { display: none !important; }
 #detail td.channel { border-left: 3px solid var(--ch); vertical-align: top; white-space: nowrap; }
 #detail td.channel b { color: var(--ch); }
 #detail tr.total > td { font-weight: 600; border-top: 2px solid var(--neutral-400, #9ca3af); background: none; }
-#detail .muted { color: var(--body-text-color-subdued, #6b7280); font-size: 0.85rem; margin: 2px 0; }
+#detail .muted { color: #4b5563; font-size: 0.85rem; margin: 2px 0; }
 #detail .summary { margin: 0 0 6px; font-variant-numeric: tabular-nums; }
 #detail .summary .clip { color: #2563eb; font-weight: 600; }
 #detail .summary .graph { color: #374151; font-weight: 600; }
@@ -89,12 +106,10 @@ footer { display: none !important; }
 #detail .tm.alt { font-size: 0.82rem; opacity: 0.85; }
 #detail .tm .v { font-size: 0.82rem; font-variant-numeric: tabular-nums;
                  color: var(--body-text-color-subdued, #6b7280); }
-/* the image stays in view while the table scrolls, so hovering a row shows its boxes */
-#detail .mx-fig { position: sticky; top: 0; z-index: 2; background: var(--background-fill-primary, #fff);
-                  padding: 2px 0 6px; }
+#detail .mx-fig { padding: 2px 0 6px; }
 #detail .mx-image { display: block; width: 100%; max-height: 34vh; }
 #detail .mx-graph { display: block; width: 100%; max-width: 660px; margin: 2px 0 4px; }
-""" + focus_css()
+""" + SCENE_GRAPH_CSS + focus_css()
 
 # Short reason shown in place of the matched image part; codes come from src.service.graph_mode.unmatched_parts.
 UNMATCHED_REASONS = {
@@ -107,6 +122,7 @@ NO_QUERY_PARTS = {"objects": "câu không có vật thể", "triples": "câu kh�
 FILLED = {"objects": "ảnh không có vật thể: lấy điểm kênh trung bình của các ảnh ứng viên",
           "triples": "ảnh không có bộ ba: lấy điểm kênh trung bình của các ảnh ứng viên"}
 CHANNELS = (("objects", "Vật thể", "ch-obj"), ("triples", "Bộ ba", "ch-tri"))
+WEIGHT_NAMES = {"clip": "a", "objects": "b", "triples": "c"}
 EMPTY = '<td class="num"></td>'
 DASH = '<td class="num">—</td>'
 
@@ -142,6 +158,10 @@ def clean(value: float) -> float:
     return 0. if abs(value) < 1e-9 else value
 
 
+def signed_change(value: float, digits: int = 4) -> str:
+    return "≈0" if round(value, digits) == 0 else signed(value, f"+.{digits}f")
+
+
 def delta_cell(delta: float | None, scale: float) -> str:
     """This row minus its mean over the 50 candidates, with a green (above) or red (below) bar scaled to the table."""
     if delta is None:
@@ -163,15 +183,17 @@ def drop_cell(item: dict, hit: Hit) -> str:
     hover = (f"Chấm lại ảnh sau khi bỏ {what} khỏi đồ thị ảnh, 49 ảnh khác giữ nguyên: "
              f"điểm cuối {hit.score:.3f} → {drop['score']:.3f}, hạng {hit.rank} → {drop['rank']}")
     rank = f"<b>hạng {drop['rank']}</b>" if drop["rank"] != hit.rank else f"hạng {drop['rank']}"
-    return f'<td class="num" title="{esc(hover)}">{signed(delta, "+.3f")}<br><span class="muted">{rank}</span></td>'
+    return f'<td class="num" title="{esc(hover)}">{signed_change(delta)}<br><span class="muted">{rank}</span></td>'
 
 
-DROP_NOTES = ["Cột Bỏ phần này: chấm lại ảnh bằng chính mô hình sau khi bỏ phần khớp đầu tiên của dòng khỏi đồ thị "
-              "ảnh (bỏ node là bỏ cả các cạnh và bộ ba chạm vào nó; bỏ bộ ba là bỏ đúng cạnh đó), 49 ảnh khác giữ "
-              "nguyên; hạng in đậm khi đổi.",
-              "% điểm cuối chỉ cho biết điểm được chia thế nào, không cho biết bỏ phần đó thì điểm giảm bao nhiêu. Các "
-              "phần cùng loại thường thay thế được cho nhau, nhất là bộ ba, nên một dòng nhiều % có thể bỏ đi mà hạng "
-              "không đổi (đo trên val: experiments/xai-metrics-v2/REPORT.md)."]
+DROP_NOTES = ["Bỏ phần này: bỏ phần khớp nhất của dòng khỏi đồ thị ảnh rồi chấm lại bằng chính mô hình; hạng in đậm "
+              "khi đổi. % lớn chưa chắc bỏ đi là tụt hạng, vì các phần cùng loại thay được cho nhau."]
+
+
+def notes_block(notes: list[str]) -> str:
+    items = "".join(f"<li>{note}</li>" for note in notes)
+    return f'<details class="notes"><summary>Cách đọc bảng</summary><ul>{items}</ul></details>'
+
 
 
 def count_notes(item: dict) -> tuple[str, str]:
@@ -189,7 +211,7 @@ def matches_cell(item: dict, number: int) -> str:
     matches = item.get("top_matches") or [{"part": item["image_part"], "a_ij": item["a_ij"], "sim_ij": item["sim_ij"]}]
     lines = []
     for rank, match in enumerate(matches):
-        share = "" if match.get("share") is None else f" · {match['share']:.0%}"
+        share = "" if match.get("share") is None else f" ·&nbsp;{match['share']:.0%}"
         counts = {k: match[k] for k in ("image_count", "count_bias") if k in match}
         note = count_notes({**item, **counts})[1] if rank == 0 else ""
         # non-breaking spaces keep "a 0.62" together, so the values wrap only between the dots
@@ -241,9 +263,13 @@ def channel_rows(key: str, title: str, cls: str, weight: float, info: dict, spli
         note = '<span class="muted">Σw = 1</span>' if info[key] else ""
     else:
         note = '<span class="muted">Σw = 1</span>' if active else '<span class="muted">(không dùng)</span>'
-    head = f'<td class="channel" rowspan="{len(cells)}"><b>{title}</b> {weight:.0%}<br>{note}</td>'
+    head = f'<td class="channel" rowspan="{len(cells)}"><b>{title}</b><br>{weight_note(key, weight)}<br>{note}</td>'
     return [f'<tr class="{cls}{" group-start" if i == 0 else ""}"{row_attr(number)}>{head if i == 0 else ""}{row}</tr>'
             for i, (number, row) in enumerate(cells)]
+
+
+def weight_note(key: str, weight: float) -> str:
+    return f'<span class="muted" title="trọng số kênh trong công thức điểm cuối">{WEIGHT_NAMES[key]} = {weight:.2f}</span>'
 
 
 def row_attr(number: int | None) -> str:
@@ -273,14 +299,10 @@ def delta_summary(info: dict) -> str:
 
 
 def match_notes(boxes: bool) -> list[str]:
-    """How to read the top matches of a row and the boxes on the image."""
-    notes = ["Ô Phần khớp liệt kê 3 phần của ảnh có a × sim lớn nhất, kèm a, sim và % = a × sim của phần đó / Σ a × sim "
-             "của dòng. Attention trải đều thì 3 phần cộng lại còn xa 100%: dòng đó khớp với nhiều phần của ảnh cùng "
-             "lúc, không chỉ với phần đầu."]
+    notes = ["Phần khớp trong ảnh: 3 phần có a × sim lớn nhất (a là attention, sim là độ giống), % là phần đó chia cho "
+             "Σ a × sim của dòng."]
     if boxes:
-        notes.append("Hộp trên ảnh mang số của dòng: dòng vật thể khoanh phần khớp nhất, dòng bộ ba khoanh chủ thể và "
-                     "đối tượng nối bằng mũi tên. Rê chuột lên một dòng, một hộp hoặc một node của đồ thị con để làm nổi "
-                     "nó cùng phần khớp thứ 2, 3 (nét đứt); bấm để giữ, bấm lại để bỏ.")
+        notes.append("Rê chuột lên một dòng, một hộp hoặc một node để làm nổi nó trên ảnh và đồ thị con; bấm để giữ.")
     return notes
 
 
@@ -293,7 +315,7 @@ def raw_explanation(info: dict, hit: Hit, numbered: list | None = None, boxes: b
     deltas = "clip_delta" in info
     values = [info["clip_delta"]] + [item["delta"] for key, _, _ in CHANNELS for item in info[key]] if deltas else []
     scale = max((abs(v) for v in values), default=0.)
-    rows = ['<tr class="ch-clip group-start"><td class="channel"><b>CLIP</b> ' f"{a:.0%}</td>"
+    rows = ['<tr class="ch-clip group-start"><td class="channel"><b>CLIP</b><br>' f'{weight_note("clip", a)}</td>'
             "<td>cả câu</td>" + DASH + "<td>cả ảnh</td>"
             f'<td class="num">cosine {hit.clip_score:.4f}</td>'
             + share_cell(split["clip_share"], split["clip_part"]) + DASH
@@ -304,26 +326,18 @@ def raw_explanation(info: dict, hit: Hit, numbered: list | None = None, boxes: b
     total_delta = f'<td class="num">{signed(info["delta_total"], "+.4f")}</td>' if deltas else ""
     rows.append(f'<tr class="total"><td>Tổng</td><td></td>{EMPTY}<td></td>{EMPTY}'
                 f'<td class="num">{total_share}</td>{EMPTY}{total_delta}</tr>')
-    notes = ["Điểm cuối = a × cosine CLIP + b × S(vật thể) + c × S(bộ ba) (fusion raw, không chuẩn hoá trong top-50), "
-             "nên mọi phần đều tách đúng: các % cộng lại bằng 100%.",
-             "Cột So với TB top-50 = giá trị dòng ở ảnh này trừ trung bình của đúng dòng đó trên 50 ứng viên (trọng số "
-             "kênh và w không đổi giữa các ứng viên, chỉ Σ a × sim đổi). Cột này cho biết dòng nào đẩy ảnh lên hay kéo "
-             "xuống so với các ảnh khác: một dòng có thể chiếm nhiều % điểm cuối mà gần như không giúp xếp hạng."]
-    if not deltas:
-        notes.pop()
-    notes += [
-             "Mỗi dòng = trọng số kênh × w × Độ khớp, với Độ khớp = Σ a × sim trên mọi phần của ảnh theo attention.",
-             *match_notes(boxes),
-             "Cạnh kNN không nhãn ([none]) và node tổng chỉ dùng lúc truyền tin trong GAT, không được so khớp nên không "
-             "thành dòng."]
+    notes = ["Điểm cuối = a × cosine CLIP + b × S(vật thể) + c × S(bộ ba), nên các % cộng lại đúng 100%.",
+             "Mỗi dòng = trọng số kênh × w × Σ a × sim trên mọi phần của ảnh."]
+    if deltas:
+        notes.append("So với TB top-50: dòng này ở ảnh này trừ trung bình của nó trên 50 ứng viên; dương là đẩy ảnh lên.")
+    notes += match_notes(boxes)
     if any(item.get("query_count", "unknown") != "unknown" for item in info["objects"]):
-        notes.append("Vật thể có số lượng trong câu: sim đã cộng g[số lượng của câu, nhóm số lượng của node ảnh] "
-                     "(bảng g học lúc train; số lượng không rõ thì g = 0).")
+        notes.append("Vật thể có nêu số lượng: sim đã cộng g, hệ số học được cho cặp số lượng câu và ảnh.")
     if any(part is not None for part in split["fill_parts"].values()):
-        notes.append("Kênh mà ảnh không có phần nào để so khớp: fusion raw lấy điểm kênh trung bình của các ảnh ứng "
-                     "viên có phần đó, nên kênh này không đẩy ảnh lên hay xuống (So với TB top-50 = 0).")
+        notes.append("Ảnh không có phần nào cho một kênh thì kênh đó lấy điểm trung bình của các ứng viên có "
+                     "phần đó, nên không đẩy ảnh lên hay kéo xuống.")
     if hit.score <= 0:
-        notes.append("Điểm cuối không dương nên cột % điểm cuối ghi giá trị tuyệt đối của từng phần.")
+        notes.append("Điểm cuối không dương nên cột % ghi giá trị tuyệt đối của từng phần.")
     notes += DROP_NOTES
     return (score_summary(hit.score, split) + (delta_summary(info) if deltas else "")
             + '<table><thead><tr><th>Kênh</th><th class="text">Phần của câu</th><th class="num">w</th>'
@@ -331,7 +345,7 @@ def raw_explanation(info: dict, hit: Hit, numbered: list | None = None, boxes: b
             '<th class="text">Độ khớp (Σ a × sim)</th><th class="text">% điểm cuối</th><th class="text">Bỏ phần này</th>'
             + ('<th class="text">So với TB top-50</th>' if deltas else "") + "</tr>"
             "</thead><tbody>" + "".join(rows) + "</tbody></table>"
-            + "".join(f'<p class="muted">{note}</p>' for note in notes))
+            + notes_block(notes))
 
 
 def graph_explanation(info: dict, hit: Hit, numbered: list | None = None, boxes: bool = False) -> str:
@@ -342,7 +356,7 @@ def graph_explanation(info: dict, hit: Hit, numbered: list | None = None, boxes:
     active = dict(zip(("objects", "triples"), info.get("channel_active", [True, True])))
     split = split_final_score(hit.score, a, info["z_clip"], hit.graph_score,
                               {key: [item["contribution"] for item in info[key]] for key, _, _ in CHANNELS}, active)
-    rows = ['<tr class="ch-clip group-start"><td class="channel"><b>CLIP</b> ' f"{a:.0%}</td>"
+    rows = ['<tr class="ch-clip group-start"><td class="channel"><b>CLIP</b><br>' f'{weight_note("clip", a)}</td>'
             "<td>cả câu</td>" + DASH + "<td>cả ảnh</td>"
             f'<td class="num">cosine {hit.clip_score:.4f}</td>'
             + share_cell(split["clip_share"], split["clip_part"]) + DASH + "</tr>"]
@@ -369,21 +383,21 @@ def graph_explanation(info: dict, hit: Hit, numbered: list | None = None, boxes:
             '<th class="text">Độ khớp (a × sim)</th><th class="text">% điểm cuối</th><th class="text">Bỏ phần này</th>'
             '</tr>'
             "</thead><tbody>" + "".join(rows) + "</tbody></table>"
-            + "".join(f'<p class="muted">{note}</p>' for note in notes))
+            + notes_block(notes))
 
 
 NO_BOXES = ("Đồ thị ảnh của mô hình này (cấp 1) không lưu hộp của node, nên không khoanh được vị trí trên ảnh. Bảng và "
             "đồ thị con bên dưới vẫn lấy từ chính lần xếp hạng.")
 
 
-def explanation_view(info: dict, hit: Hit) -> str:
+def explanation_view(info: dict, hit: Hit, image: dict | None) -> str:
     """The image with the boxes of every row, the table, then the caption ↔ image match graph.
 
     One container (.mx) holds all three, so hovering or clicking a row, a box or a graph node focuses the same row
     number everywhere (match_view.focus_css, FOCUS_JS)."""
     numbered = ordered_rows(info, info.get("fusion") == "raw")
     matched, boxes = any(row.get("top_matches") for _, _, _, row in numbered), has_boxes(numbered)
-    frame = image_frame(hit.image_path, info.get("image_size")) if boxes else None
+    frame = image if boxes else None
     uid = str(hit.image_id)
     if frame:
         figure = f'<div class="mx-fig">{overlay_svg(numbered, frame, uid)}</div>'
@@ -407,9 +421,14 @@ def describe(hit: Hit, mode: str) -> str:
         raw = hit.explanation and isinstance(hit.explanation[0], dict) and hit.explanation[0].get("fusion") == "raw"
         label = "b × S(vật thể) + c × S(bộ ba)" if raw else "z-score trong top-50"
         out.append(f"<li>Điểm đồ thị ({label}): {hit.graph_score:.4f}</li>")
-    out.append("</ul><h4>Giải thích</h4>")
-    if hit.explanation and isinstance(hit.explanation[0], dict):
-        out.append(explanation_view(hit.explanation[0], hit))
+    out.append("</ul>")
+    info = hit.explanation[0] if hit.explanation and isinstance(hit.explanation[0], dict) else None
+    image = image_frame(hit.image_path, info.get("image_size")) if info else None
+    if info and info.get("scene_graph") and image:
+        out.append("<h4>Đồ thị của ảnh</h4>" + scene_graph_view(info["scene_graph"], image, str(hit.image_id)))
+    out.append("<h4>Giải thích</h4>")
+    if info:
+        out.append(explanation_view(info, hit, image))
     elif hit.explanation:
         out.append("<ul>" + "".join("<li>" + esc(" ; ".join(f"{h} –{r}→ {t}" for h, r, t in path)) + "</li>"
                                     for path in hit.explanation) + "</ul>")
@@ -425,17 +444,42 @@ def describe(hit: Hit, mode: str) -> str:
 START_TEXT = "<p>Nhập truy vấn để bắt đầu.</p>"
 
 
+def normalize_caption(text: str) -> str:
+    return " ".join(text.lower().split()).rstrip(" .")
+
+
+def caption_index(meta: dict) -> dict[str, list]:
+    index: dict[str, list] = {}
+    for image_id, item in meta.items():
+        for caption in item["captions"]:
+            ids = index.setdefault(normalize_caption(caption), [])
+            if image_id not in ids:
+                ids.append(image_id)
+    return index
+
+
+def gold_note(query: str, index: dict[str, list], ranked_ids: list, pool_k: int) -> str:
+    golds = index.get(normalize_caption(query), [])
+    if not golds:
+        return ""
+    ranks = [ranked_ids.index(g) + 1 for g in golds if g in ranked_ids]
+    where = f"hạng **{min(ranks)}**" if ranks else f"ngoài top-{pool_k}"
+    if len(golds) == 1:
+        return f"\n\nCâu này là caption của ảnh `{golds[0]}`: {where}."
+    return f"\n\nCâu này là caption của {len(golds)} ảnh; ảnh xếp cao nhất trong số đó: {where}."
+
+
 def build(service: SearchService, split: str) -> gr.Blocks:
+    captions = caption_index(service.meta)
     gold_pairs = [(c, i) for i, m in service.meta.items() for c in m["captions"]]
 
-    def run(query: str, mode: str, k: int, gold_id):
-        hits = service.search(query, mode=mode, k=int(k))
+    def run(query: str, mode: str, k: int):
+        ranked = service.search(query, mode=mode, k=max(int(k), service.pool_k))
+        hits = ranked[:int(k)]
         gallery = [(str(h.image_path), f"#{h.rank} · {h.score:.3f}") for h in hits]
         note = f"{len(hits)} kết quả · pool {len(service.meta)} ảnh ({split}) · chế độ {MODE_LABELS.get(mode, mode)}"
-        if gold_id is not None and hits:
-            rank = service.rank_of(query, gold_id, mode)
-            where = f"hạng **{rank}**" if rank else f"ngoài top-{service.pool_k}"
-            note += f"\n\nẢnh đúng của caption này là `{gold_id}`: {where}."
+        if hits:
+            note += gold_note(query, captions, [h.image_id for h in ranked], service.pool_k)
         detail = describe(hits[0], mode) if hits else START_TEXT
         return gallery, note, detail, hits
 
@@ -443,13 +487,12 @@ def build(service: SearchService, split: str) -> gr.Blocks:
         return describe(hits[evt.index], mode)
 
     def random_caption():
-        text, gold = random.choice(gold_pairs)
-        return text, gold
+        return random.choice(gold_pairs)[0]
 
-    with gr.Blocks(title="Truy vấn ảnh có giải thích bằng đồ thị", fill_height=True, fill_width=True) as demo:
+    with gr.Blocks(title="Truy vấn ảnh có giải thích bằng đồ thị", fill_width=True) as demo:
         gr.Markdown("# Truy vấn văn bản → ảnh, có giải thích bằng đồ thị\n"
-                    f"Nhóm 7 · Visual Genome ∩ COCO · pool: {len(service.meta)} ảnh của split `{split}`", elem_id="title")
-        hits_state, gold_state = gr.State([]), gr.State(None)
+                    f"Nhóm 7 · ảnh chung của Visual Genome và COCO · pool: {len(service.meta)} ảnh của split `{split}`", elem_id="title")
+        hits_state = gr.State([])
         with gr.Row():
             query = gr.Textbox(label="Truy vấn (tiếng Anh)", placeholder="a child playing football", scale=6)
             mode = gr.Radio([(MODE_LABELS.get(m, m), m) for m in service.modes], value="clip",
@@ -460,19 +503,18 @@ def build(service: SearchService, split: str) -> gr.Blocks:
                 lucky = gr.Button("Caption ngẫu nhiên của pool")
         note = gr.Markdown(elem_id="note")
         with gr.Row(elem_id="results"):
-            # 1:1 split gives the detail panel half the width so the explanation table, with the top-3 image parts of
-            # every row, fits without a horizontal scroll at 1440 px; the detail component ignores scale/min_width, so
-            # it sits in a Column that carries them
-            gallery = gr.Gallery(label="Kết quả", columns=5, object_fit="contain", scale=10, elem_id="gallery")
-            with gr.Column(scale=10, min_width=480, elem_id="detail-col"):
+            # 7:13 split gives the detail panel enough width for the eight-column explanation table, with the top-3
+            # image parts of every row, without a horizontal scroll on a 1200 px laptop; the detail component ignores
+            # scale/min_width, so it sits in a Column that carries them
+            gallery = gr.Gallery(label="Kết quả", columns=3, object_fit="contain", scale=7, elem_id="gallery")
+            with gr.Column(scale=13, min_width=640, elem_id="detail-col"):
                 detail = gr.HTML(START_TEXT, elem_id="detail", js_on_load=FOCUS_JS)
 
         outputs = [gallery, note, detail, hits_state]
-        go.click(run, [query, mode, k, gold_state], outputs)
-        query.submit(run, [query, mode, k, gold_state], outputs)
-        mode.change(run, [query, mode, k, gold_state], outputs)
-        query.input(lambda: None, None, gold_state)          # a hand-typed query has no known gold image
-        lucky.click(random_caption, None, [query, gold_state]).then(run, [query, mode, k, gold_state], outputs)
+        go.click(run, [query, mode, k], outputs)
+        query.submit(run, [query, mode, k], outputs)
+        mode.change(run, [query, mode, k], outputs)
+        lucky.click(random_caption, None, query).then(run, [query, mode, k], outputs)
         gallery.select(pick, [hits_state, mode], detail)
     return demo
 
@@ -499,7 +541,8 @@ def main() -> None:
     if missing:
         sys.exit(f"{len(missing)} images missing; run: python scripts/download_images.py --splits {args.split}")
     build(service, args.split).launch(server_name=args.host, server_port=args.port,
-                                      allowed_paths=[str(resolve(cfg, "raw") / "images")], css=CSS)
+                                      allowed_paths=[str(resolve(cfg, "raw") / "images")], css=CSS,
+                                      js=LIGHT_THEME_JS)
 
 
 if __name__ == "__main__":
