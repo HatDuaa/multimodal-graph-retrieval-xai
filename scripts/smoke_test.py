@@ -19,7 +19,7 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.features.extract_clip import ClipEncoder, load_features, save_features  # noqa: E402
-from src.retrieval.faiss_index import CosineIndex  # noqa: E402
+from src.retrieval.cosine_index import CosineIndex  # noqa: E402
 from src.utils.config import load_config, resolve  # noqa: E402
 from src.utils.seed import set_seed  # noqa: E402
 

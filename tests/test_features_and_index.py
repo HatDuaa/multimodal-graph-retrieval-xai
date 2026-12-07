@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from src.features.extract_clip import load_features, save_features
-from src.retrieval.faiss_index import CosineIndex
+from src.retrieval.cosine_index import CosineIndex
 from src.utils.config import load_config
 from src.utils.seed import set_seed
 
@@ -50,3 +50,16 @@ def test_index_returns_self_first():
 def test_index_rejects_unnormalised_vectors():
     with pytest.raises(AssertionError):
         CosineIndex(unit_vectors(3, 4) * 2.0, [0, 1, 2])
+
+
+def test_cosine_index_search_in_query_blocks_matches_a_full_sort():
+    from src.retrieval import cosine_index
+
+    rng = np.random.default_rng(0)
+    pool = rng.normal(size=(300, 16)).astype(np.float32)
+    pool /= np.linalg.norm(pool, axis=1, keepdims=True)
+    queries = rng.normal(size=(cosine_index.QUERY_BLOCK + 37, 16)).astype(np.float32)
+    scores, ids = cosine_index.CosineIndex(pool, list(range(300))).search(queries, 5)
+    expected = np.argsort(-(queries @ pool.T), axis=1, kind="stable")[:, :5]
+    assert scores.shape == (len(queries), 5) and [list(r) for r in expected] == ids
+    assert np.all(np.diff(scores, axis=1) <= 0)

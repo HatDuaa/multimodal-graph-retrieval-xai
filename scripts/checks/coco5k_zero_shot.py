@@ -22,7 +22,7 @@ import requests
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from src.eval.metrics import evaluate  # noqa: E402
 from src.features.extract_clip import ClipEncoder, save_features  # noqa: E402
-from src.retrieval.faiss_index import CosineIndex  # noqa: E402
+from src.retrieval.cosine_index import CosineIndex  # noqa: E402
 from src.utils.config import REPO_ROOT, load_config, resolve  # noqa: E402
 
 # https://github.com/mlfoundations/open_clip/blob/main/docs/openclip_retrieval_results.csv

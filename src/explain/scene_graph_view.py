@@ -1,6 +1,6 @@
 import html
 
-from src.explain.match_view import shorten, valid_box
+from src.explain.match_view import shorten
 
 LABELLED, KNN, BRIDGE, GLOBAL = "#0f766e", "#64748b", "#d97706", "#7c3aed"
 
@@ -60,6 +60,18 @@ def undirected(pairs) -> list[tuple[int, int]]:
     return list(dict.fromkeys(tuple(sorted(pair)) for pair in pairs))
 
 
+def node_box(box):
+    try:
+        x, y, w, h = (float(v) for v in box)
+    except (TypeError, ValueError):
+        return None
+    return x, y, max(w, 1.), max(h, 1.)
+
+
+def new_pairs(pairs, joined) -> list[tuple[int, int]]:
+    return [pair for pair in undirected(pairs) if pair not in joined]
+
+
 def _centre(box, scale):
     x, y, w, h = box
     return (x + w / 2) * scale[0], (y + h / 2) * scale[1]
@@ -117,14 +129,15 @@ def scene_graph_svg(structure: dict, frame: dict, uid: str = "0") -> tuple[str, 
     width, height = frame["size"]
     scale, unit = frame["scale"], max(width, height) / 100
     nodes = structure["nodes"]
-    boxes = [valid_box(node["box"]) for node in nodes]
+    boxes = [node_box(node["box"]) for node in nodes]
+    joined = set(undirected((s, t) for s, t, _ in structure["edges"]))
     centres = [_centre(box, scale) if box else None for box in boxes]
     marker = (f'<marker id="sg-arrow-{uid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="{1.8 * unit:.1f}" '
               f'markerHeight="{1.8 * unit:.1f}" markerUnits="userSpaceOnUse" orient="auto">'
               f'<path d="M0,0 L10,5 L0,10 z" fill="{LABELLED}"/></marker>')
     added = []
     for pairs, color in ((structure["knn"], KNN), (structure["bridges"], BRIDGE)):
-        for s, t in undirected(pairs):
+        for s, t in new_pairs(pairs, joined):
             if centres[s] and centres[t]:
                 added.append(_line(centres[s], centres[t], color, 1.6, ' stroke-dasharray="5 3"'))
     space = LabelSpace(width, height)
@@ -206,9 +219,10 @@ def _key(color, dashed=False):
 
 
 def scene_graph_view(structure: dict, frame: dict, uid: str = "0") -> str:
-    n, labelled = len(structure["nodes"]), structure["edges"]
+    n, labelled = len(structure["nodes"]), [(s, t, p) for s, t, p in structure["edges"] if s != t]
     pairs = [(s, t) for s, t, _ in labelled]
-    knn, bridges = undirected(structure["knn"]), undirected(structure["bridges"])
+    joined = set(undirected(pairs))
+    knn, bridges = new_pairs(structure["knn"], joined), new_pairs(structure["bridges"], joined)
     before = components(n, pairs) if n else 0
     after = components(n, pairs + structure["knn"] + structure["bridges"]) if n else 0
     merged = sum(1 for node in structure["nodes"] if node["merged"] > 1)
@@ -238,5 +252,5 @@ def scene_graph_view(structure: dict, frame: dict, uid: str = "0") -> str:
     if structure["global_node"]:
         hint += " Rê chuột lên node toàn cục để thấy cạnh của nó."
     counts = (f'<p class="muted before">{base} {hint}</p>'
-              + (f'<p class="muted after">{base} {added_line}</p>' if has_completion else ""))
+              + (f'<p class="muted after">{base} {added_line} {hint}</p>' if has_completion else ""))
     return f'<div class="sg">{bar}{svg}{counts}</div>'

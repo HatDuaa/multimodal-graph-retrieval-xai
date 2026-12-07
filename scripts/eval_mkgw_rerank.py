@@ -27,7 +27,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.eval.metrics import evaluate, write_metrics  # noqa: E402
 from src.features.extract_clip import load_features  # noqa: E402
-from src.retrieval.faiss_index import CosineIndex  # noqa: E402
+from src.retrieval.cosine_index import CosineIndex  # noqa: E402
 from src.retrieval.mkgw_graph_score import (  # noqa: E402
     EntityLinker, MkgwGraphScorer, load_train_triples, zscore)
 from src.utils.config import REPO_ROOT, load_config, resolve  # noqa: E402

@@ -1,4 +1,8 @@
-from app.demo_app import caption_index, gold_note
+import pytest
+
+pytest.importorskip("gradio")
+
+from app.demo_app import caption_index, gold_note  # noqa: E402
 
 META = {10: {"captions": ["A cute brown dog laying on a blanket."]},
         20: {"captions": ["A man riding a horse.", "Two people on horses"]},

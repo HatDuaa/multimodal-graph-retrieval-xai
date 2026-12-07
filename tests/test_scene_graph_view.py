@@ -4,7 +4,7 @@ from PIL import Image
 
 from src.data.graph_store import GraphStore
 from src.explain.match_view import image_frame
-from src.explain.scene_graph_view import components, scene_graph_view, structure_of, undirected
+from src.explain.scene_graph_view import components, new_pairs, scene_graph_view, structure_of, undirected
 
 GRAPH = {"width": 200, "height": 100,
          "objects": [{"id": 0, "name": "dog", "box": [10, 10, 30, 30], "boxes": 2},
@@ -45,7 +45,8 @@ def test_view_draws_every_node_and_labelled_edge_and_hides_added_edges_behind_th
     assert view.count('marker-end="url(#sg-arrow-7)"') == 1
     assert 'class="sg-toggle"' in view
     added = re.search(r'<g class="added">(.*?)</g>', view).group(1)
-    assert added.count("<line") == len(undirected(structure["knn"] + structure["bridges"]))
+    joined = {(0, 1)}
+    assert added.count("<line") == len([p for p in undirected(structure["knn"] + structure["bridges"]) if p not in joined])
     assert "gộp 2 hộp" in view
     assert "3 thành phần liên thông" in view and "Sau khi thêm: 1 thành phần liên thông" in view
 
@@ -69,3 +70,29 @@ def test_view_without_global_node_keeps_the_image_frame(tmp_path):
     view = scene_graph_view(structure_of(GraphStore._graph_parts(GRAPH, knn_edges=1), 1), frame(tmp_path))
     assert "global-node" not in view and "sg-global-toggle" not in view
     assert 'viewBox="0 0 200 100"' in view
+
+
+def test_a_knn_edge_reversing_a_labelled_edge_is_not_counted_or_drawn_as_a_new_pair(tmp_path):
+    structure = structure_of(GraphStore._graph_parts(GRAPH, knn_edges=1), 1)
+    assert (1, 0) in structure["knn"]
+    assert (0, 1) not in new_pairs(structure["knn"], {(0, 1)})
+    view = scene_graph_view(structure, frame(tmp_path))
+    added = re.search(r'<g class="added">(.*?)</g>', view).group(1)
+    assert 'x1="25.0" y1="25.0" x2="65.0" y2="25.0"' not in added and 'x1="65.0" y1="25.0" x2="25.0"' not in added
+    assert f"Thêm {len(new_pairs(structure['knn'], {(0, 1)}))} cặp node" in view
+
+
+def test_a_node_with_a_zero_size_box_is_still_drawn_with_its_edges(tmp_path):
+    graph = {**GRAPH, "objects": [*GRAPH["objects"][:3], {"id": 3, "name": "lamp", "box": [160, 10, 20, 0]}]}
+    structure = structure_of(GraphStore._graph_parts(graph, knn_edges=1, global_node=True), 1)
+    view = scene_graph_view(structure, frame(tmp_path))
+    assert view.count('<g class="node">') == 4
+    assert re.search(r'<g class="global-edges"[^>]*>(.*?)</g>', view).group(1).count("<line") == 4
+
+
+def test_self_loops_are_not_counted_and_the_hint_stays_when_added_edges_are_shown(tmp_path):
+    graph = {**GRAPH, "relations": [*GRAPH["relations"], {"subject": 2, "predicate": "has", "object": 2}]}
+    view = scene_graph_view(structure_of(GraphStore._graph_parts(graph, knn_edges=1), 1), frame(tmp_path))
+    assert "1 cạnh có nhãn" in view
+    after = re.search(r'<p class="muted after">(.*?)</p>', view).group(1)
+    assert "Rê chuột lên một node" in after

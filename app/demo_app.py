@@ -45,13 +45,13 @@ LIGHT_THEME_JS = """() => {
 MODE_LABELS = {"clip": "CLIP thuần", "clip_graph": "CLIP + Đồ thị"}
 
 CSS = """
-.gradio-container { max-width: 100% !important; padding: 10px 16px !important; }
+.gradio-container { max-width: 100% !important; padding: 10px 16px !important; overflow: clip !important; }
 footer { display: none !important; }
 #title h1 { font-size: 1.25rem; margin: 0; }
 #title p { margin: 0; }
 #note p { margin: 0; }
 #results { flex-wrap: nowrap !important; align-items: flex-start !important; }
-#gallery { height: calc(100vh - 40px) !important; min-height: 420px; }
+#gallery { position: sticky !important; top: 8px; height: calc(100vh - 16px) !important; min-height: 420px; }
 #gallery .gallery-container { height: 100% !important; display: flex; flex-direction: column; }
 #gallery .grid-wrap { height: 100% !important; max-height: none !important; flex: 1 1 0; min-height: 0; overflow-y: auto !important; }
 #gallery .thumbnail-item { background: var(--neutral-100, #f3f4f6); }
@@ -106,7 +106,7 @@ footer { display: none !important; }
 #detail .tm.alt { font-size: 0.82rem; opacity: 0.85; }
 #detail .tm .v { font-size: 0.82rem; font-variant-numeric: tabular-nums;
                  color: var(--body-text-color-subdued, #6b7280); }
-#detail .mx-fig { padding: 2px 0 6px; }
+#detail .mx-fig { position: sticky; top: 0; z-index: 2; background: #fff; padding: 2px 0 6px; }
 #detail .mx-image { display: block; width: 100%; max-height: 34vh; }
 #detail .mx-graph { display: block; width: 100%; max-width: 660px; margin: 2px 0 4px; }
 """ + SCENE_GRAPH_CSS + focus_css()
@@ -122,7 +122,7 @@ NO_QUERY_PARTS = {"objects": "câu không có vật thể", "triples": "câu kh�
 FILLED = {"objects": "ảnh không có vật thể: lấy điểm kênh trung bình của các ảnh ứng viên",
           "triples": "ảnh không có bộ ba: lấy điểm kênh trung bình của các ảnh ứng viên"}
 CHANNELS = (("objects", "Vật thể", "ch-obj"), ("triples", "Bộ ba", "ch-tri"))
-WEIGHT_NAMES = {"clip": "a", "objects": "b", "triples": "c"}
+WEIGHT_NAMES = {"clip": "α", "objects": "β", "triples": "γ"}
 EMPTY = '<td class="num"></td>'
 DASH = '<td class="num">—</td>'
 
@@ -307,7 +307,7 @@ def match_notes(boxes: bool) -> list[str]:
 
 
 def raw_explanation(info: dict, hit: Hit, numbered: list | None = None, boxes: bool = False) -> str:
-    """Raw fusion: fused = a × cosine + b × S_obj + c × S_tri, every row an exact part of the final score."""
+    """Raw fusion: fused = α × cosine + β × S_obj + γ × S_tri, every row an exact part of the final score."""
     a, b, c = info["weights_abc"]
     split = split_raw_score(hit.score, a, hit.clip_score,
                             {key: [item["channel_term"] for item in info[key]] for key, _, _ in CHANNELS},
@@ -326,7 +326,7 @@ def raw_explanation(info: dict, hit: Hit, numbered: list | None = None, boxes: b
     total_delta = f'<td class="num">{signed(info["delta_total"], "+.4f")}</td>' if deltas else ""
     rows.append(f'<tr class="total"><td>Tổng</td><td></td>{EMPTY}<td></td>{EMPTY}'
                 f'<td class="num">{total_share}</td>{EMPTY}{total_delta}</tr>')
-    notes = ["Điểm cuối = a × cosine CLIP + b × S(vật thể) + c × S(bộ ba), nên các % cộng lại đúng 100%.",
+    notes = ["Điểm cuối = α × cosine CLIP + β × S(vật thể) + γ × S(bộ ba), nên các % cộng lại đúng 100%.",
              "Mỗi dòng = trọng số kênh × w × Σ a × sim trên mọi phần của ảnh."]
     if deltas:
         notes.append("So với TB top-50: dòng này ở ảnh này trừ trung bình của nó trên 50 ứng viên; dương là đẩy ảnh lên.")
@@ -367,7 +367,7 @@ def graph_explanation(info: dict, hit: Hit, numbered: list | None = None, boxes:
     rows.append(f'<tr class="total"><td>Tổng</td><td></td>{EMPTY}<td></td>{EMPTY}'
                 f'<td class="num">{total_share}</td>{EMPTY}</tr>')
     notes = ["Tầng CLIP / đồ thị là tách đúng theo công thức điểm cuối "
-             "(điểm cuối = a × z(CLIP) + (1 − a) × điểm đồ thị).",
+             "(điểm cuối = α × z(CLIP) + (1 − α) × điểm đồ thị).",
              "Chia phần đồ thị cho từng dòng là xấp xỉ theo tỉ lệ đóng góp thô (trọng số kênh × w × a × sim, "
              "xem khi rê chuột lên ô %), vì z-score trừ trung bình của 50 ứng viên.",
              *match_notes(boxes)]
