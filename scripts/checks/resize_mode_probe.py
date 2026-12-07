@@ -22,7 +22,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from src.eval.metrics import evaluate  # noqa: E402
 from src.features.extract_clip import load_features  # noqa: E402
-from src.retrieval.faiss_index import CosineIndex  # noqa: E402
+from src.retrieval.cosine_index import CosineIndex  # noqa: E402
 from src.utils.config import REPO_ROOT, load_config, resolve  # noqa: E402
 
 MODES = {"shortest": "center crop (default, used by the project)", "longest": "pad to square", "squash": "distort to square"}

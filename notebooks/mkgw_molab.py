@@ -137,7 +137,7 @@ def _(NATIVE, NATIVE_COMMIT, REPO, WORK, b_setup, branch, mo, pip, sh):
     if not NATIVE.exists():
         sh(f"git clone https://github.com/zjukg/NativE.git {NATIVE}")
     sh(f"git checkout -q {NATIVE_COMMIT}", cwd=NATIVE)
-    pip("open_clip_torch==3.3.0", "faiss-cpu", "gdown", "huggingface_hub", "PyYAML", "requests", "tqdm",
+    pip("open_clip_torch==3.3.0", "gdown", "huggingface_hub", "PyYAML", "requests", "tqdm",
         "pillow", "scikit-learn")
     # the shipped Base.so segfaults on some machines (experiments/level2/native-repro/README.md): always rebuild
     sh("bash make.sh", cwd=NATIVE / "mmkgc", check=False)

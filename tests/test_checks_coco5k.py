@@ -5,7 +5,6 @@ import pytest
 
 def test_evaluate_coco5k_both_directions() -> None:
     pytest.importorskip("torch")
-    pytest.importorskip("faiss")
     from scripts.checks.coco5k_zero_shot import evaluate_coco5k
 
     images = np.eye(2, dtype=np.float32)

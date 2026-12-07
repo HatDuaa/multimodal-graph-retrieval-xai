@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from scripts.checks.coco5k_zero_shot import REFERENCE, evaluate_coco5k, prepare_coco5k, encode_coco5k  # noqa: E402
 from src.eval.metrics import evaluate  # noqa: E402
 from src.features.extract_clip import ClipEncoder  # noqa: E402
-from src.retrieval.faiss_index import CosineIndex  # noqa: E402
+from src.retrieval.cosine_index import CosineIndex  # noqa: E402
 from src.utils.config import REPO_ROOT, load_config, resolve  # noqa: E402
 
 VG_KS = (1, 5, 10, 50)

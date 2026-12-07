@@ -24,6 +24,7 @@ import torch
 from src.data.graph_store import GraphIndex, GraphStore, attach_count_buckets
 from src.explain.graph_explainer import matched_pairs
 from src.explain.match_view import image_part
+from src.explain.scene_graph_view import structure_of
 from src.explain.score_breakdown import top50_deltas
 from src.explain.xai_metrics import edit, rank_of, score_edited
 from src.graph.soft_match import PRONOUNS
@@ -225,6 +226,7 @@ class GraphRerankMode:
             hit.graph_score = float(detail["graph"][0, row])
             info = {"weights_abc": weights, **pairs, "fusion": self.fusion, "channel_active": active,
                     "image_size": [image_graph.get("width"), image_graph.get("height")],
+                    "scene_graph": structure_of(parts, self.structure["knn_edges"]),
                     "unmatched": unmatched_parts(query_graph, query_parts, parts),
                     "query_graph": {"objects": [o["name"] for o in query_graph["objects"]],
                                     "relations": [(qnames[r["subject"]], r["predicate"].lower(), qnames[r["object"]])

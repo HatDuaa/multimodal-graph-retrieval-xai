@@ -17,7 +17,7 @@ import numpy as np
 
 from src.eval.metrics import DEFAULT_KS, evaluate, format_row, write_metrics
 from src.features.extract_clip import load_features
-from src.retrieval.faiss_index import CosineIndex
+from src.retrieval.cosine_index import CosineIndex
 from src.utils.config import REPO_ROOT, load_config, resolve
 
 DATASET = "vg_coco"

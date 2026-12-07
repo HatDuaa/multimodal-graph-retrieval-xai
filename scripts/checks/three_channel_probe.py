@@ -18,7 +18,7 @@ from src.features.extract_clip import ClipEncoder, load_features, save_features 
 from src.graph.parse_query import parse_many  # noqa: E402
 from src.graph.scene_graph import Vocab, iter_scene_graphs, load_raw  # noqa: E402
 from src.graph.soft_match import channel_scores, fuse_three_channels, instance_parts, query_instance_parts  # noqa: E402
-from src.retrieval.faiss_index import CosineIndex  # noqa: E402
+from src.retrieval.cosine_index import CosineIndex  # noqa: E402
 from src.utils.config import REPO_ROOT, load_config, resolve  # noqa: E402
 
 GRID = [round(i / 10, 1) for i in range(11)]

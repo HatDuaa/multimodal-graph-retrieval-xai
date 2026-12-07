@@ -163,7 +163,7 @@ def fake_mode(store, model):
 
 def test_demo_rows_keep_exact_totals_and_draw_boxes(tmp_path):
     pytest.importorskip("gradio")
-    from app.demo_app import explanation_view
+    from app.demo_app import describe, explanation_view
     store, model, batch = count_model_and_batch()
     for image_id, graph in store.graphs.items():
         Image.new("RGB", (graph["width"], graph["height"])).save(tmp_path / f"{image_id}.jpg")
@@ -186,16 +186,19 @@ def test_demo_rows_keep_exact_totals_and_draw_boxes(tmp_path):
         deltas = [row["delta"] for _, _, _, row in numbered] + [v for v in info["fill_deltas"].values() if v is not None]
         assert info["clip_delta"] + sum(deltas) == pytest.approx(info["delta_total"], abs=1e-6)
         assert info["image_size"] == [store.graphs[hit.image_id]["width"], store.graphs[hit.image_id]["height"]]
-        html = explanation_view(info, hit)
+        html = explanation_view(info, hit, image_frame(hit.image_path, info["image_size"]))
         assert 'class="mx-image"' in html and 'class="mx-graph"' in html
         for number, channel, _, row in numbered:
             assert f'<tr class="ch-{"obj" if channel == "objects" else "tri"}' in html
             assert f'data-row="{number}"' in html and row["top_matches"][0]["part"] is not None
+        page = describe(hit, "clip_graph")
+        assert page.index('<div class="sg">') < page.index('<div class="mx">')
     image_1 = next(hit for hit in hits if hit.image_id == 1).explanation[0]
     assert image_1["triples"][0]["top_matches"][0]["subject_box"] == (0., 0., 10., 10.)
     assert all(m["box"] is not None for row in image_1["objects"] for m in row["top_matches"])
     image_2 = next(hit for hit in hits if hit.image_id == 2)
-    assert "<line " not in explanation_view(image_2.explanation[0], image_2)  # no triple in image 2: no arrow
+    frame_2 = image_frame(image_2.image_path, image_2.explanation[0]["image_size"])
+    assert "<line " not in explanation_view(image_2.explanation[0], image_2, frame_2)  # no triple in image 2: no arrow
 
 
 def test_level1_graph_without_boxes_gets_a_note_instead_of_the_overlay(tmp_path):
@@ -209,6 +212,6 @@ def test_level1_graph_without_boxes_gets_a_note_instead_of_the_overlay(tmp_path)
                          "top_matches": [match(0, 1., .9, graph=level1)]}]}
     Image.new("RGB", (20, 20)).save(tmp_path / "3.jpg")
     hit = Hit(rank=1, image_id=3, score=.5, clip_score=.3, image_path=tmp_path / "3.jpg", captions=[], graph_score=.2)
-    html = explanation_view(info, hit)
+    html = explanation_view(info, hit, image_frame(hit.image_path, info["image_size"]))
     assert NO_BOXES in html and "mx-image" not in html and 'class="mx-graph"' in html
     assert 'data-row="1"' in html

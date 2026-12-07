@@ -13,7 +13,7 @@ from typing import Callable, Protocol
 import numpy as np
 
 from src.features.extract_clip import load_features
-from src.retrieval.faiss_index import CosineIndex
+from src.retrieval.cosine_index import CosineIndex
 from src.utils.config import load_config, resolve
 
 
